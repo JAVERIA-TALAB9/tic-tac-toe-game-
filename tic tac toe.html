@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+       
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            user-select: none; 
+            transform: scale(1);
+        }
+
+        
+        .cell:not(.x):not(.o):hover {
+            background-color: rgba(0, 0, 0, 0.08);
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        
+        .cell.x {
+            color: #4a5568; 
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: pulse-mark 0.5s ease-in-out;
+        }
+        .cell.o {
+            color: #3b82f6; 
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: pulse-mark 0.5s ease-in-out;
+        }
+
+        
+        @keyframes pulse-mark {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+      
+        .winning-cell {
+            animation: winning-pulse 1s ease-in-out infinite alternate;
+            border: 4px solid #f97316;
+        }
+
+        @keyframes winning-pulse {
+            from {
+                transform: scale(1.1);
+                box-shadow: 0 0 15px rgba(249, 115, 22, 0.8);
+            }
+            to {
+                transform: scale(1);
+                box-shadow: 0 0 5px rgba(249, 115, 22, 0.2);
+            }
+        }
+
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-200 to-blue-200 min-h-screen flex items-center justify-center p-4">
+
+    
+    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-lg text-center flex flex-col items-center">
+        
+        
+        <h1 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 to-orange-500 mb-6 drop-shadow-lg">Tic-Tac-Toe</h1>
+        
+       
+        <div id="status" class="text-xl font-bold mb-6 h-8 text-gray-700">Player X's turn</div>
+        
+        
+        <div id="game-board" class="grid grid-cols-3 gap-4 bg-gray-100 p-4 rounded-2xl shadow-inner border-4 border-gray-300">
+           
+            <div data-cell-index="0" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="1" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="2" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="3" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="4" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="5" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="6" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="7" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+            <div data-cell-index="8" class="cell bg-white rounded-lg w-24 h-24 sm:w-32 sm:h-32 shadow-lg"></div>
+        </div>
+
+      
+        <button id="restart-btn" class="mt-8 px-8 py-4 bg-orange-500 text-white font-black text-xl rounded-full shadow-lg hover:bg-orange-600 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95">
+            Restart Game
+        </button>
+
+    </div>
+
+   
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+         
+            const cells = document.querySelectorAll('.cell');
+            const statusDisplay = document.getElementById('status');
+            const restartButton = document.getElementById('restart-btn');
+
+      
+            let gameBoard = ['', '', '', '', '', '', '', '', ''];
+            let currentPlayer = 'X';
+            let isGameActive = true;
+
+           
+            const winningConditions = [
+                [0, 1, 2],
+                [3, 4, 5],
+                [6, 7, 8],
+                [0, 3, 6],
+                [1, 4, 7],
+                [2, 5, 8],
+                [0, 4, 8],
+                [2, 4, 6]
+            ];
+
+          
+            const messages = {
+                playerTurn: (player) => `It's player ${player}'s turn`,
+                winningMessage: (player) => `Player ${player} has won!`,
+                drawMessage: 'Game ended in a draw!'
+            };
+
+            // Function to update the status message
+            const handleStatusChange = (message) => {
+                statusDisplay.textContent = message;
+            };
+
+            // Check for a win condition
+            const checkWin = () => {
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const winCondition = winningConditions[i];
+                    const a = gameBoard[winCondition[0]];
+                    const b = gameBoard[winCondition[1]];
+                    const c = gameBoard[winCondition[2]];
+
+                    // If any cell in the condition is empty, continue to the next condition
+                    if (a === '' || b === '' || c === '') {
+                        continue;
+                    }
+
+                    // If all three cells match, we have a winner
+                    if (a === b && b === c) {
+                        isGameActive = false;
+                        handleStatusChange(messages.winningMessage(currentPlayer));
+                        // Highlight the winning cells
+                        winCondition.forEach(index => {
+                            cells[index].classList.add('winning-cell');
+                        });
+                        return true;
+                    }
+                }
+                return false;
+            };
+
+            // Check for a draw condition
+            const checkDraw = () => {
+                // If there are no empty cells left and no winner, it's a draw
+                if (!gameBoard.includes('')) {
+                    isGameActive = false;
+                    handleStatusChange(messages.drawMessage);
+                    return true;
+                }
+                return false;
+            };
+
+            // Function to handle a cell click
+            const handleCellClick = (e) => {
+                const clickedCell = e.target;
+                const clickedCellIndex = parseInt(clickedCell.getAttribute('data-cell-index'));
+
+                // If the cell is already filled or the game is not active, do nothing
+                if (gameBoard[clickedCellIndex] !== '' || !isGameActive) {
+                    return;
+                }
+
+                // Update the board and the cell's content
+                gameBoard[clickedCellIndex] = currentPlayer;
+                clickedCell.textContent = currentPlayer;
+                clickedCell.classList.add(currentPlayer.toLowerCase());
+
+                // Check for a win or draw
+                if (!checkWin() && !checkDraw()) {
+                    // Switch to the next player
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                    handleStatusChange(messages.playerTurn(currentPlayer));
+                }
+            };
+
+            // Function to restart the game
+            const handleRestartGame = () => {
+                isGameActive = true;
+                currentPlayer = 'X';
+                gameBoard = ['', '', '', '', '', '', '', '', ''];
+                handleStatusChange(messages.playerTurn(currentPlayer));
+
+                // Clear the board and remove highlight classes
+                cells.forEach(cell => {
+                    cell.textContent = '';
+                    cell.classList.remove('x', 'o', 'winning-cell');
+                });
+            };
+
+            // Add event listeners
+            cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+            restartButton.addEventListener('click', handleRestartGame);
+        });
+    </script>
+</body>
+</html>
